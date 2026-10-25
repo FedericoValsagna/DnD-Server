@@ -9,7 +9,7 @@ It is also an experiment: I wanted to see how far I could get building a real ba
 All endpoints are versioned under `/api/v1`.
 
 - **Characters** – create, list, get, delete; update name, ability scores, max hit points, skill proficiencies, classes (multiclassing is supported by the model) and subclass.
-- **Derived stats** computed by the server, not stored: ability modifiers, proficiency bonus, skill bonuses, saving throws, class proficiencies (armor, weapons, tools), armor class, initiative and speed.
+- **Derived stats** computed by the server, not stored: ability modifiers, proficiency bonus, skill bonuses, saving throws, class proficiencies (armor, weapons, tools), armor class (with an optional manual override), initiative and speed (from a base speed set per character).
 - **Class catalog** – `GET /api/v1/classes` exposes the Player's Handbook classes and subclasses. Each character returns the class and subclass features gained up to its level.
 - **Combat** – take damage, heal, temporary hit points, death saves, revive. Life status (alive / dying / stable / dead) is derived from HP and death saves.
 - **Class resources** – features that grant limited uses (e.g. Channel Divinity) get a computed maximum and recharge type; `PUT /resources/{resource}` tracks spent uses.
@@ -137,4 +137,6 @@ The API has **no authentication on purpose**: it is a single-user project, deplo
 
 ## Legal
 
-D&D rules text included in the catalog comes from the System Reference Document 5.1 (SRD). Non-SRD content (most PHB subclasses) is described with original summaries, not the book's text.
+This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Non-SRD content (most PHB subclasses) is described with original summaries, not the book's text. This project is unofficial and not affiliated with or endorsed by Wizards of the Coast.
