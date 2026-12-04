@@ -9,6 +9,7 @@ import com.valsagnapps.dndapp.domain.DeathSaves
 import com.valsagnapps.dndapp.domain.Exhaustion
 import com.valsagnapps.dndapp.domain.HitPoints
 import com.valsagnapps.dndapp.domain.SkillProficiencies
+import com.valsagnapps.dndapp.domain.spellcasting
 import org.springframework.stereotype.Component
 
 @Component
@@ -19,7 +20,7 @@ class CharacterPersistenceAdapter(private val jpaRepository: CharacterJpaReposit
 
     override fun findAll(): List<Character> = jpaRepository.findAll().map { it.toDomain() }
 
-    // Las skills, clases, recursos y Hit Dice (element collections) se borran con el personaje.
+    // Las skills, clases, recursos, Hit Dice y slots (element collections) se borran con el personaje.
     override fun delete(id: CharacterId) = jpaRepository.deleteById(id.value)
 }
 
@@ -47,6 +48,11 @@ private fun Character.toEntity() = CharacterEntity(
     resourcesUsed = resources.filter { it.used > 0 }.associate { it.resource to it.used }.toMutableMap(),
     // Igual con los Hit Dice: recortados al total y sin los dados que ya no tiene.
     hitDiceUsed = hitDice.filter { it.used > 0 }.associate { it.die to it.used }.toMutableMap(),
+    // Igual con los slots y el Mystic Arcanum: recortados al máximo y sin los niveles que ya no tiene.
+    spellSlotsUsed = spellcasting?.slots.orEmpty().filter { it.used > 0 }.associate { it.level to it.used }
+        .toMutableMap(),
+    pactSlotsUsed = spellcasting?.pactMagic?.used ?: 0,
+    mysticArcanumUsed = spellcasting?.mysticArcanum.orEmpty().filter { it.used }.map { it.level }.toMutableSet(),
 )
 
 private fun CharacterEntity.toDomain() = Character(
@@ -68,4 +74,7 @@ private fun CharacterEntity.toDomain() = Character(
     hitDiceUsed = hitDiceUsed.toMap(),
     exhaustion = exhaustion,
     inspiration = inspiration,
+    spellSlotsUsed = spellSlotsUsed.toMap(),
+    pactSlotsUsed = pactSlotsUsed,
+    mysticArcanumUsed = mysticArcanumUsed.toSet(),
 )

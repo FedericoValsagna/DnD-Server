@@ -1,6 +1,8 @@
 package com.valsagnapps.dndapp.domain
 
 import com.valsagnapps.dndapp.domain.CharacterClass.FIGHTER
+import com.valsagnapps.dndapp.domain.CharacterClass.SORCERER
+import com.valsagnapps.dndapp.domain.CharacterClass.WARLOCK
 import com.valsagnapps.dndapp.domain.CharacterClass.WIZARD
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -165,5 +167,29 @@ class RestTest {
     fun `a character dead of exhaustion can't rest`() {
         assertFailsWith<CombatActionNotAllowedException> { character(exhaustion = 6).longRest() }
         assertFailsWith<CombatActionNotAllowedException> { character(exhaustion = 6).shortRest(emptyMap(), 0) }
+    }
+
+    // Sorcerer 5 / Warlock 11 con slots, Pact Magic y Mystic Arcanum gastados.
+    private val usedCaster = character(classes = listOf(ClassLevel(SORCERER, 5), ClassLevel(WARLOCK, 11)))
+        .withSpellSlotsUsed(level = 1, used = 2)
+        .withPactSlotsUsed(3)
+        .withMysticArcanumUsed(6, used = true)
+
+    @Test
+    fun `a short rest recovers pact slots but not spell slots nor mystic arcanum`() {
+        val rested = usedCaster.shortRest(emptyMap(), 0)
+
+        assertEquals(0, rested.pactSlotsUsed)
+        assertEquals(mapOf(1 to 2), rested.spellSlotsUsed)
+        assertEquals(setOf(6), rested.mysticArcanumUsed)
+    }
+
+    @Test
+    fun `a long rest recovers spell slots, pact slots and mystic arcanum`() {
+        val rested = usedCaster.longRest()
+
+        assertEquals(0, rested.pactSlotsUsed)
+        assertEquals(emptyMap(), rested.spellSlotsUsed)
+        assertEquals(emptySet(), rested.mysticArcanumUsed)
     }
 }

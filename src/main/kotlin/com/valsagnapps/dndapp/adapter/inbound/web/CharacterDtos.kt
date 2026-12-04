@@ -24,6 +24,7 @@ import com.valsagnapps.dndapp.domain.ToolCategory
 import com.valsagnapps.dndapp.domain.ToolChoice
 import com.valsagnapps.dndapp.domain.ToolProficiency
 import com.valsagnapps.dndapp.domain.WeaponProficiency
+import com.valsagnapps.dndapp.domain.spellcasting
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
@@ -208,6 +209,8 @@ data class CharacterResponse(
     val inspiration: Boolean,
     // Recursos con usos que dan las features, en el orden de las clases.
     val resources: List<ResourceResponse>,
+    // null si ninguna clase lanza spells (todavía).
+    val spellcasting: SpellcastingResponse?,
 ) {
     companion object {
         fun from(character: Character) = CharacterResponse(
@@ -262,6 +265,7 @@ data class CharacterResponse(
             exhaustion = character.exhaustion,
             inspiration = character.inspiration,
             resources = character.resources.map { ResourceResponse.from(it) },
+            spellcasting = character.spellcasting?.let { SpellcastingResponse.from(it) },
         )
     }
 }
