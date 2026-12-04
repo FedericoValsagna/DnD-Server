@@ -138,4 +138,32 @@ class RestTest {
     fun `used hit dice are capped at the total`() {
         assertEquals(1, character(level = 1, hitDiceUsed = mapOf(10 to 3)).usedDice(10))
     }
+
+    @Test
+    fun `a long rest lowers exhaustion by one`() {
+        assertEquals(2, character(exhaustion = 3).longRest().exhaustion)
+    }
+
+    @Test
+    fun `a long rest without exhaustion leaves it at 0`() {
+        assertEquals(0, character().longRest().exhaustion)
+    }
+
+    @Test
+    fun `a long rest from exhaustion 4 restores the whole maximum`() {
+        val rested = character(maxHitPoints = 40, exhaustion = 4).longRest()
+        assertEquals(40, rested.hitPoints.current)
+    }
+
+    @Test
+    fun `a long rest from exhaustion 5 restores half the maximum`() {
+        val rested = character(maxHitPoints = 40, exhaustion = 5).longRest()
+        assertEquals(20, rested.hitPoints.current)
+    }
+
+    @Test
+    fun `a character dead of exhaustion can't rest`() {
+        assertFailsWith<CombatActionNotAllowedException> { character(exhaustion = 6).longRest() }
+        assertFailsWith<CombatActionNotAllowedException> { character(exhaustion = 6).shortRest(emptyMap(), 0) }
+    }
 }

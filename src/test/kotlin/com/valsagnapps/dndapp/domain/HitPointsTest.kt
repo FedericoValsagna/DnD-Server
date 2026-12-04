@@ -1,6 +1,7 @@
 package com.valsagnapps.dndapp.domain
 
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -281,5 +282,42 @@ class HitPointsTest {
 
         assertEquals(30, hitPoints.max)
         assertEquals(12, hitPoints.current)
+    }
+
+    @ParameterizedTest
+    @CsvSource("45, 22", "1, 1")
+    fun `a halved maximum is half rounded down, at least 1`(max: Int, effective: Int) {
+        assertEquals(effective, HitPoints(max = max).withMaxHalved(true).effectiveMax)
+    }
+
+    @Test
+    fun `rejects current hit points above the halved maximum`() {
+        assertFailsWith<IllegalArgumentException> { HitPoints(max = 40, current = 30, maxHalved = true) }
+    }
+
+    @Test
+    fun `healing stops at the halved maximum`() {
+        val hitPoints = HitPoints(max = 40, current = 10, maxHalved = true).heal(30)
+        assertEquals(20, hitPoints.current)
+    }
+
+    @Test
+    fun `damage left over equal to the halved maximum kills outright`() {
+        val hitPoints = HitPoints(max = 40, current = 10, maxHalved = true).takeDamage(30)
+        assertEquals(LifeStatus.DEAD, hitPoints.status)
+    }
+
+    @Test
+    fun `changing the max keeps it halved`() {
+        val hitPoints = HitPoints(max = 40, current = 20, maxHalved = true).withMax(30)
+        assertEquals(15, hitPoints.current)
+        assertEquals(30, hitPoints.max)
+    }
+
+    @Test
+    fun `restoring leaves the hit points at the top without temporary ones nor death saves`() {
+        val hitPoints = HitPoints(max = 40, current = 0, deathSaves = DeathSaves(successes = 3), maxHalved = true)
+            .restored()
+        assertEquals(HitPoints(max = 40, current = 20, maxHalved = true), hitPoints)
     }
 }

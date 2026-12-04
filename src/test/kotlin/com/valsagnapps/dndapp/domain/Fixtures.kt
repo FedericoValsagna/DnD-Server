@@ -17,12 +17,14 @@ fun character(
     classes: List<ClassLevel> = listOf(ClassLevel(characterClass, level)),
     abilityScores: AbilityScores = abilityScores(),
     maxHitPoints: Int = 10,
-    hitPoints: HitPoints = HitPoints(max = maxHitPoints),
+    exhaustion: Int = 0,
+    hitPoints: HitPoints = HitPoints(max = maxHitPoints).withMaxHalved(Exhaustion.halvesHitPointMax(exhaustion)),
     skills: Map<Skill, Proficiency> = emptyMap(),
     armorClassOverride: Int? = null,
     baseSpeed: Int = Character.DEFAULT_SPEED,
     resourcesUsed: Map<Resource, Int> = emptyMap(),
     hitDiceUsed: Map<Int, Int> = emptyMap(),
+    inspiration: Boolean = false,
 ) = Character(
     id,
     name,
@@ -34,4 +36,6 @@ fun character(
     baseSpeed,
     resourcesUsed,
     hitDiceUsed,
+    exhaustion,
+    inspiration,
 )

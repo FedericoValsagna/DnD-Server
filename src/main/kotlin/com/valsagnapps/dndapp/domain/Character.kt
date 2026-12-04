@@ -17,6 +17,9 @@ data class Character(
     val resourcesUsed: Map<Resource, Int> = emptyMap(),
     // Hit Dice gastados por tamaño de dado (10 = d10); los que no están, sin gastar.
     val hitDiceUsed: Map<Int, Int> = emptyMap(),
+    // Nivel de exhaustion, 0 a 6. Desde 4, `hitPoints` tiene que venir con el máximo a la mitad (`withExhaustion`).
+    val exhaustion: Int = 0,
+    val inspiration: Boolean = false,
 ) {
     init {
         require(name.isNotBlank()) { "name must not be blank" }
@@ -30,10 +33,21 @@ data class Character(
         require(baseSpeed in 0..MAX_SPEED) { "speed must be between 0 and $MAX_SPEED, was $baseSpeed" }
         require(resourcesUsed.values.all { it >= 0 }) { "used resources can't be negative" }
         require(hitDiceUsed.values.all { it >= 0 }) { "used hit dice can't be negative" }
+        require(exhaustion in 0..Exhaustion.MAX) {
+            "exhaustion must be between 0 and ${Exhaustion.MAX}, was $exhaustion"
+        }
+        require(hitPoints.maxHalved == Exhaustion.halvesHitPointMax(exhaustion)) {
+            "the hit point maximum must be halved exactly at exhaustion 4 or more"
+        }
     }
 
+    // El tope de HP: el que cargó el jugador, o la mitad con exhaustion 4+.
     val maxHitPoints: Int
-        get() = hitPoints.max
+        get() = hitPoints.effectiveMax
+
+    // El de los HP y los death saves, salvo que la exhaustion 6 lo mate.
+    val lifeStatus: LifeStatus
+        get() = if (Exhaustion.isDeath(exhaustion)) LifeStatus.DEAD else hitPoints.status
 
     val level: Int
         get() = classes.sumOf { it.level }
@@ -121,8 +135,9 @@ data class Character(
 
     // Base manual más Unarmored Movement (Monk 2+: +10, +5 cada 4 niveles hasta +30) y Fast Movement (Barbarian 5+).
     // Los dos piden no llevar armadura (pesada, en el Barbarian): sin equipo no se sabe, se suman siempre.
+    // La exhaustion la reduce al final (mitad desde 2, 0 desde 5).
     val speed: Int
-        get() = baseSpeed + unarmoredMovement + fastMovement
+        get() = Exhaustion.speed(exhaustion, baseSpeed + unarmoredMovement + fastMovement)
 
     private val unarmoredMovement: Int
         get() {

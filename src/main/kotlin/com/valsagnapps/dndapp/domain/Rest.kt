@@ -25,8 +25,9 @@ fun Character.shortRest(spent: Map<Int, Int>, roll: Int): Character {
     )
 }
 
-// Long rest: HP al máximo, sin temporales ni death saves, recupera la mitad de los Hit Dice totales (mínimo 1;
-// primero los más grandes) y todos los recursos. Muerto o muriendo no se descansa.
+// Long rest: baja un nivel de exhaustion, HP al máximo (el de después de bajar la exhaustion), sin temporales ni death
+// saves, recupera la mitad de los Hit Dice totales (mínimo 1; primero los más grandes) y todos los recursos. Muerto o
+// muriendo no se descansa.
 fun Character.longRest(): Character {
     checkCanRest()
     var recovered = maxOf(1, level / 2)
@@ -35,15 +36,16 @@ fun Character.longRest(): Character {
         recovered -= back
         dice.die to dice.used - back
     }
-    return copy(
-        hitPoints = HitPoints(max = hitPoints.max),
+    val rested = withExhaustion(maxOf(0, exhaustion - 1))
+    return rested.copy(
+        hitPoints = rested.hitPoints.restored(),
         hitDiceUsed = hitDiceUsed.filterValues { it > 0 },
         resourcesUsed = emptyMap(),
     )
 }
 
 private fun Character.checkCanRest() {
-    val status = hitPoints.status
+    val status = lifeStatus
     if (status == LifeStatus.DEAD || status == LifeStatus.DYING) {
         throw CombatActionNotAllowedException("a ${status.name.lowercase()} character can't rest")
     }
