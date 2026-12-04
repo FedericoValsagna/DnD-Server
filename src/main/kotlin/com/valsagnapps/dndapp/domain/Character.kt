@@ -20,6 +20,11 @@ data class Character(
     // Nivel de exhaustion, 0 a 6. Desde 4, `hitPoints` tiene que venir con el máximo a la mitad (`withExhaustion`).
     val exhaustion: Int = 0,
     val inspiration: Boolean = false,
+    // Slots gastados por nivel de spell (1 a 9); los que no están, sin gastar. El Pact Magic va aparte.
+    val spellSlotsUsed: Map<Int, Int> = emptyMap(),
+    val pactSlotsUsed: Int = 0,
+    // Niveles de Mystic Arcanum (6 a 9) ya usados desde el último long rest.
+    val mysticArcanumUsed: Set<Int> = emptySet(),
 ) {
     init {
         require(name.isNotBlank()) { "name must not be blank" }
@@ -33,6 +38,8 @@ data class Character(
         require(baseSpeed in 0..MAX_SPEED) { "speed must be between 0 and $MAX_SPEED, was $baseSpeed" }
         require(resourcesUsed.values.all { it >= 0 }) { "used resources can't be negative" }
         require(hitDiceUsed.values.all { it >= 0 }) { "used hit dice can't be negative" }
+        require(spellSlotsUsed.values.all { it >= 0 }) { "used spell slots can't be negative" }
+        require(pactSlotsUsed >= 0) { "used pact slots can't be negative" }
         require(exhaustion in 0..Exhaustion.MAX) {
             "exhaustion must be between 0 and ${Exhaustion.MAX}, was $exhaustion"
         }
