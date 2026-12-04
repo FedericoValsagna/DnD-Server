@@ -67,6 +67,7 @@ class CharacterControllerTest {
             jsonPath("$.baseMaxHitPoints") { value(44) }
             jsonPath("$.exhaustion") { value(0) }
             jsonPath("$.inspiration") { value(false) }
+            jsonPath("$.spellcasting") { value(null as Any?) }
             jsonPath("$.hitDice[0].die") { value(10) }
             jsonPath("$.hitDice[0].count") { value(5) }
             jsonPath("$.proficiencyBonus") { value(3) }
