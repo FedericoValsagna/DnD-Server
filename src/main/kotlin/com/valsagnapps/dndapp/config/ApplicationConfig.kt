@@ -4,6 +4,7 @@ import com.valsagnapps.dndapp.application.port.outbound.CharacterRepository
 import com.valsagnapps.dndapp.application.service.CharacterService
 import com.valsagnapps.dndapp.application.service.ClassCatalogService
 import com.valsagnapps.dndapp.application.service.CombatService
+import com.valsagnapps.dndapp.application.service.ConditionService
 import com.valsagnapps.dndapp.application.service.ResourceService
 import com.valsagnapps.dndapp.application.service.RestService
 import org.springframework.context.annotation.Bean
@@ -17,6 +18,9 @@ class ApplicationConfig {
 
     @Bean
     fun combatService(characterRepository: CharacterRepository) = CombatService(characterRepository)
+
+    @Bean
+    fun conditionService(characterRepository: CharacterRepository) = ConditionService(characterRepository)
 
     @Bean
     fun resourceService(characterRepository: CharacterRepository) = ResourceService(characterRepository)

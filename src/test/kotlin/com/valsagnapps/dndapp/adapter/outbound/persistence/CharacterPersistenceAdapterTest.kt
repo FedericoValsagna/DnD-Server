@@ -77,6 +77,21 @@ class CharacterPersistenceAdapterTest {
     }
 
     @Test
+    fun `saves and loads exhaustion and inspiration`() {
+        val character = character(
+            hitPoints = HitPoints(max = 30, current = 12, maxHalved = true),
+            exhaustion = 4,
+            inspiration = true,
+        )
+
+        adapter.save(character)
+        entityManager.flush()
+        entityManager.clear()
+
+        assertEquals(character, adapter.findById(character.id))
+    }
+
+    @Test
     fun `saves and loads used resources`() {
         val character = character(characterClass = CharacterClass.MONK, level = 5)
             .withResourceUsed(Resource.KI, 3)

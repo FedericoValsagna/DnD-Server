@@ -64,6 +64,9 @@ class CharacterControllerTest {
             jsonPath("$.initiative") { value(0) }
             jsonPath("$.speed") { value(30) }
             jsonPath("$.baseSpeed") { value(30) }
+            jsonPath("$.baseMaxHitPoints") { value(44) }
+            jsonPath("$.exhaustion") { value(0) }
+            jsonPath("$.inspiration") { value(false) }
             jsonPath("$.hitDice[0].die") { value(10) }
             jsonPath("$.hitDice[0].count") { value(5) }
             jsonPath("$.proficiencyBonus") { value(3) }

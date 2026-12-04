@@ -6,6 +6,7 @@ import com.valsagnapps.dndapp.domain.Character
 import com.valsagnapps.dndapp.domain.CharacterId
 import com.valsagnapps.dndapp.domain.ClassLevel
 import com.valsagnapps.dndapp.domain.DeathSaves
+import com.valsagnapps.dndapp.domain.Exhaustion
 import com.valsagnapps.dndapp.domain.HitPoints
 import com.valsagnapps.dndapp.domain.SkillProficiencies
 import org.springframework.stereotype.Component
@@ -38,6 +39,8 @@ private fun Character.toEntity() = CharacterEntity(
     deathSaveFailures = hitPoints.deathSaves.failures,
     armorClassOverride = armorClassOverride,
     baseSpeed = baseSpeed,
+    exhaustion = exhaustion,
+    inspiration = inspiration,
     skills = skillProficiencies.toMap().toMutableMap(),
     classes = classes.map { ClassLevelEmbeddable(it.characterClass, it.level, it.subclass) }.toMutableList(),
     // Los usados de recursos que ya no tiene (bajó de nivel, cambió de clase) no se guardan.
@@ -56,10 +59,13 @@ private fun CharacterEntity.toDomain() = Character(
         current = currentHitPoints,
         temporary = temporaryHitPoints,
         deathSaves = DeathSaves(deathSaveSuccesses, deathSaveFailures),
+        maxHalved = Exhaustion.halvesHitPointMax(exhaustion),
     ),
     skillProficiencies = SkillProficiencies.of(skills),
     armorClassOverride = armorClassOverride,
     baseSpeed = baseSpeed,
     resourcesUsed = resourcesUsed.toMap(),
     hitDiceUsed = hitDiceUsed.toMap(),
+    exhaustion = exhaustion,
+    inspiration = inspiration,
 )

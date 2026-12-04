@@ -1,0 +1,23 @@
+$kind: http-request
+name: Update inspiration
+url: "{{baseUrl}}/api/v1/characters/{{characterId}}/inspiration"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "inspiration": true
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+
+      pm.test("inspiration updated", function () {
+        pm.response.to.have.status(200);
+        pm.expect(body.inspiration).to.equal(true);
+      });
+order: 88

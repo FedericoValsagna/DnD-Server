@@ -13,8 +13,11 @@ import com.valsagnapps.dndapp.domain.CharacterId
 import com.valsagnapps.dndapp.domain.CharacterNotFoundException
 import com.valsagnapps.dndapp.domain.DeathSaves
 import com.valsagnapps.dndapp.domain.HitPoints
+import com.valsagnapps.dndapp.domain.changeHitPoints
+import com.valsagnapps.dndapp.domain.takeDamage
 
-// Estado de combate del personaje. Las reglas (temporales primero, death saves, muerte) viven en HitPoints.
+// Estado de combate del personaje. Las reglas (temporales primero, death saves, muerte) viven en HitPoints, y las de
+// la muerte por exhaustion, en CharacterCombat.
 class CombatService(private val characterRepository: CharacterRepository) :
     TakeDamageUseCase,
     HealUseCase,
@@ -24,7 +27,7 @@ class CombatService(private val characterRepository: CharacterRepository) :
     UpdateArmorClassUseCase,
     UpdateSpeedUseCase {
     override fun takeDamage(id: CharacterId, amount: Int, critical: Boolean): Character =
-        updateHitPoints(id) { it.takeDamage(amount, critical) }
+        characterRepository.save(get(id).takeDamage(amount, critical))
 
     override fun heal(id: CharacterId, amount: Int): Character = updateHitPoints(id) { it.heal(amount) }
 
@@ -42,10 +45,9 @@ class CombatService(private val characterRepository: CharacterRepository) :
     override fun updateBaseSpeed(id: CharacterId, baseSpeed: Int): Character =
         characterRepository.save(get(id).copy(baseSpeed = baseSpeed))
 
-    private fun updateHitPoints(id: CharacterId, change: (HitPoints) -> HitPoints): Character {
-        val character = get(id)
-        return characterRepository.save(character.copy(hitPoints = change(character.hitPoints)))
-    }
+    // Muerto por exhaustion, da 409.
+    private fun updateHitPoints(id: CharacterId, change: (HitPoints) -> HitPoints): Character =
+        characterRepository.save(get(id).changeHitPoints(change))
 
     private fun get(id: CharacterId): Character =
         characterRepository.findById(id) ?: throw CharacterNotFoundException(id)
