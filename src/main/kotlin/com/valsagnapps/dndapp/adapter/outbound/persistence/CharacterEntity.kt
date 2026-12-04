@@ -36,6 +36,8 @@ class CharacterEntity(
     val deathSaveFailures: Int,
     val armorClassOverride: Int?,
     val baseSpeed: Int,
+    val exhaustion: Int,
+    val inspiration: Boolean,
     // EAGER porque open-in-view está apagado: el mapeo a dominio pasa fuera de la transacción.
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "character_skills", joinColumns = [JoinColumn(name = "character_id")])
