@@ -38,6 +38,7 @@ class CharacterEntity(
     val baseSpeed: Int,
     val exhaustion: Int,
     val inspiration: Boolean,
+    val pactSlotsUsed: Int,
     // EAGER porque open-in-view está apagado: el mapeo a dominio pasa fuera de la transacción.
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "character_skills", joinColumns = [JoinColumn(name = "character_id")])
@@ -63,4 +64,14 @@ class CharacterEntity(
     @MapKeyColumn(name = "die")
     @Column(name = "used")
     val hitDiceUsed: MutableMap<Int, Int>,
+    // Solo los niveles de spell con algún slot gastado.
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "character_spell_slots", joinColumns = [JoinColumn(name = "character_id")])
+    @MapKeyColumn(name = "level")
+    @Column(name = "used")
+    val spellSlotsUsed: MutableMap<Int, Int>,
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "character_mystic_arcanum", joinColumns = [JoinColumn(name = "character_id")])
+    @Column(name = "level")
+    val mysticArcanumUsed: MutableSet<Int>,
 )

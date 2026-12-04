@@ -13,6 +13,9 @@ import com.valsagnapps.dndapp.domain.SkillProficiencies
 import com.valsagnapps.dndapp.domain.Subclass
 import com.valsagnapps.dndapp.domain.abilityScores
 import com.valsagnapps.dndapp.domain.character
+import com.valsagnapps.dndapp.domain.withMysticArcanumUsed
+import com.valsagnapps.dndapp.domain.withPactSlotsUsed
+import com.valsagnapps.dndapp.domain.withSpellSlotsUsed
 import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest
@@ -146,6 +149,48 @@ class CharacterPersistenceAdapterTest {
         entityManager.clear()
 
         assertEquals(mapOf(10 to 1), adapter.findById(character.id)?.hitDiceUsed)
+    }
+
+    @Test
+    fun `saves and loads used spell slots, pact slots and mystic arcanum`() {
+        val character = character(
+            classes = listOf(ClassLevel(CharacterClass.SORCERER, 5), ClassLevel(CharacterClass.WARLOCK, 11)),
+        )
+            .withSpellSlotsUsed(level = 1, used = 3)
+            .withSpellSlotsUsed(level = 3, used = 1)
+            .withPactSlotsUsed(2)
+            .withMysticArcanumUsed(6, used = true)
+
+        adapter.save(character)
+        entityManager.flush()
+        entityManager.clear()
+
+        assertEquals(character, adapter.findById(character.id))
+    }
+
+    @Test
+    fun `drops used slots the character no longer has`() {
+        val character = character(
+            classes = listOf(ClassLevel(CharacterClass.WIZARD, 5), ClassLevel(CharacterClass.WARLOCK, 11)),
+        )
+            .withSpellSlotsUsed(level = 1, used = 4)
+            .withSpellSlotsUsed(level = 3, used = 2)
+            .withPactSlotsUsed(3)
+            .withMysticArcanumUsed(6, used = true)
+        adapter.save(character)
+        entityManager.flush()
+        entityManager.clear()
+
+        adapter.save(
+            character.withClasses(listOf(ClassLevel(CharacterClass.WIZARD, 1), ClassLevel(CharacterClass.WARLOCK, 1))),
+        )
+        entityManager.flush()
+        entityManager.clear()
+
+        val loaded = adapter.findById(character.id)!!
+        assertEquals(mapOf(1 to 2), loaded.spellSlotsUsed)
+        assertEquals(1, loaded.pactSlotsUsed)
+        assertEquals(emptySet(), loaded.mysticArcanumUsed)
     }
 
     @Test
