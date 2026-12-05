@@ -15,6 +15,12 @@ class SpellCatalogTest {
     }
 
     @Test
+    fun `has the 361 spells of the PHB, the ones outside the SRD with a summary of their own`() {
+        assertEquals(361, all.size)
+        assertEquals(42, all.count { it.summary != null && it.srdText == null })
+    }
+
+    @Test
     fun `ids are unique and look like the rest of the catalog`() {
         assertEquals(all.size, all.map { it.id }.toSet().size)
         assertTrue(all.all { it.id.matches(Regex("[A-Z0-9_]+")) }, "ids in upper snake case")
@@ -55,6 +61,17 @@ class SpellCatalogTest {
         assertEquals(CastingTimeUnit.REACTION, SpellCatalog.find("SHIELD")!!.castingTime.unit)
         assertEquals(CastingTimeUnit.BONUS_ACTION, SpellCatalog.find("HEALING_WORD")!!.castingTime.unit)
         assertEquals(CastingTime(1, CastingTimeUnit.HOUR), SpellCatalog.find("FIND_FAMILIAR")!!.castingTime)
+    }
+
+    @Test
+    fun `finds a spell outside the SRD`() {
+        val hex = SpellCatalog.find("HEX")!!
+
+        assertEquals(1, hex.level)
+        assertEquals(listOf(CharacterClass.WARLOCK), hex.classes)
+        assertEquals(CastingTimeUnit.BONUS_ACTION, hex.castingTime.unit)
+        assertTrue(hex.concentration)
+        assertNull(hex.srdText)
     }
 
     @Test
