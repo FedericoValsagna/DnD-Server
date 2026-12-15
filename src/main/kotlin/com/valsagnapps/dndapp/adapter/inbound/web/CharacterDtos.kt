@@ -24,6 +24,7 @@ import com.valsagnapps.dndapp.domain.ToolCategory
 import com.valsagnapps.dndapp.domain.ToolChoice
 import com.valsagnapps.dndapp.domain.ToolProficiency
 import com.valsagnapps.dndapp.domain.WeaponProficiency
+import com.valsagnapps.dndapp.domain.spellcasting
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
@@ -183,9 +184,12 @@ data class CharacterResponse(
     val level: Int,
     val classes: List<ClassLevelResponse>,
     val proficiencyBonus: Int,
+    // maxHitPoints es el tope actual: baseMaxHitPoints (el que se cargó) o su mitad con exhaustion 4+.
     val maxHitPoints: Int,
+    val baseMaxHitPoints: Int,
     val currentHitPoints: Int,
     val temporaryHitPoints: Int,
+    // DEAD también con exhaustion 6.
     val lifeStatus: LifeStatus,
     val deathSaves: DeathSavesResponse,
     val hitDice: List<HitDiceResponse>,
@@ -198,11 +202,15 @@ data class CharacterResponse(
     val armorClass: Int,
     val armorClassOverride: Int?,
     val initiative: Int,
-    // speed es baseSpeed más lo que suman las clases.
+    // speed es baseSpeed más lo que suman las clases, reducida por la exhaustion.
     val speed: Int,
     val baseSpeed: Int,
+    val exhaustion: Int,
+    val inspiration: Boolean,
     // Recursos con usos que dan las features, en el orden de las clases.
     val resources: List<ResourceResponse>,
+    // null si ninguna clase lanza spells (todavía).
+    val spellcasting: SpellcastingResponse?,
 ) {
     companion object {
         fun from(character: Character) = CharacterResponse(
@@ -222,9 +230,10 @@ data class CharacterResponse(
             },
             proficiencyBonus = character.proficiencyBonus,
             maxHitPoints = character.maxHitPoints,
+            baseMaxHitPoints = character.hitPoints.max,
             currentHitPoints = character.hitPoints.current,
             temporaryHitPoints = character.hitPoints.temporary,
-            lifeStatus = character.hitPoints.status,
+            lifeStatus = character.lifeStatus,
             deathSaves = character.hitPoints.deathSaves.let { DeathSavesResponse(it.successes, it.failures) },
             hitDice = character.hitDice.map { HitDiceResponse(it.die, it.count, it.used) },
             abilities = Ability.entries.associateWith {
@@ -253,7 +262,10 @@ data class CharacterResponse(
             initiative = character.initiative,
             speed = character.speed,
             baseSpeed = character.baseSpeed,
+            exhaustion = character.exhaustion,
+            inspiration = character.inspiration,
             resources = character.resources.map { ResourceResponse.from(it) },
+            spellcasting = character.spellcasting?.let { SpellcastingResponse.from(it) },
         )
     }
 }

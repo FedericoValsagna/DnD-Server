@@ -104,6 +104,22 @@ class CombatServiceTest {
     }
 
     @Test
+    fun `a character dead of exhaustion can't be healed`() {
+        val character = repository.save(
+            character(hitPoints = HitPoints(max = 10, current = 5, maxHalved = true), exhaustion = 6),
+        )
+
+        assertFailsWith<CombatActionNotAllowedException> { service.heal(character.id, 2) }
+    }
+
+    @Test
+    fun `damage does nothing to a character dead of exhaustion`() {
+        val character = repository.save(character(exhaustion = 6))
+
+        assertEquals(character, service.takeDamage(character.id, 3, critical = false))
+    }
+
+    @Test
     fun `fails when the character does not exist`() {
         assertFailsWith<CharacterNotFoundException> { service.heal(CharacterId.new(), 5) }
     }

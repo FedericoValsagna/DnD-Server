@@ -1,0 +1,25 @@
+$kind: http-request
+name: Update spell slots
+url: "{{baseUrl}}/api/v1/characters/{{characterId}}/spell-slots/{{spellLevel}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "used": 1
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      const slots = body.spellcasting.slots.find(s => s.level === Number(pm.collectionVariables.get("spellLevel")));
+
+      pm.test("the level has one slot spent", function () {
+        pm.response.to.have.status(200);
+        pm.expect(slots.used).to.equal(1);
+        pm.expect(slots.max).to.be.at.least(1);
+      });
+order: 81

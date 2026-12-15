@@ -2,7 +2,7 @@ package com.valsagnapps.dndapp.domain
 
 // Short rest: gasta los Hit Dice elegidos (dado → cuántos) y cura lo que salió en ellos, `roll` (el total de los
 // dados, sin la CON), más la CON por dado. El jugador carga solo el total, así que el mínimo de 0 por dado se aplica
-// al total. Recupera los recursos de short rest. Sin dados, `roll` es 0: solo recupera los recursos.
+// al total. Recupera los recursos de short rest y los slots de Pact Magic. Sin dados, `roll` es 0: solo recupera eso.
 // Muerto o muriendo no se descansa; estable en 0 HP sí, pero sin gastar dados (la regla pide 1 HP).
 fun Character.shortRest(spent: Map<Int, Int>, roll: Int): Character {
     checkCanRest()
@@ -22,11 +22,13 @@ fun Character.shortRest(spent: Map<Int, Int>, roll: Int): Character {
         hitPoints = if (healing > 0) hitPoints.heal(healing) else hitPoints,
         hitDiceUsed = hitDice.associate { it.die to it.used + (dice[it.die] ?: 0) }.filterValues { it > 0 },
         resourcesUsed = resourcesUsed.filterKeys { resource -> rechargeOf(resource) != Recharge.SHORT_REST },
+        pactSlotsUsed = 0,
     )
 }
 
-// Long rest: HP al máximo, sin temporales ni death saves, recupera la mitad de los Hit Dice totales (mínimo 1;
-// primero los más grandes) y todos los recursos. Muerto o muriendo no se descansa.
+// Long rest: baja un nivel de exhaustion, HP al máximo (el de después de bajar la exhaustion), sin temporales ni death
+// saves, recupera la mitad de los Hit Dice totales (mínimo 1; primero los más grandes), todos los recursos, los
+// slots (también los de Pact Magic) y el Mystic Arcanum. Muerto o muriendo no se descansa.
 fun Character.longRest(): Character {
     checkCanRest()
     var recovered = maxOf(1, level / 2)
@@ -35,15 +37,19 @@ fun Character.longRest(): Character {
         recovered -= back
         dice.die to dice.used - back
     }
-    return copy(
-        hitPoints = HitPoints(max = hitPoints.max),
+    val rested = withExhaustion(maxOf(0, exhaustion - 1))
+    return rested.copy(
+        hitPoints = rested.hitPoints.restored(),
         hitDiceUsed = hitDiceUsed.filterValues { it > 0 },
         resourcesUsed = emptyMap(),
+        spellSlotsUsed = emptyMap(),
+        pactSlotsUsed = 0,
+        mysticArcanumUsed = emptySet(),
     )
 }
 
 private fun Character.checkCanRest() {
-    val status = hitPoints.status
+    val status = lifeStatus
     if (status == LifeStatus.DEAD || status == LifeStatus.DYING) {
         throw CombatActionNotAllowedException("a ${status.name.lowercase()} character can't rest")
     }

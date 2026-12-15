@@ -1,0 +1,25 @@
+$kind: http-request
+name: Update mystic arcanum
+url: "{{baseUrl}}/api/v1/characters/{{characterId}}/mystic-arcanum/{{arcanumLevel}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "used": true
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("uses the mystic arcanum, or 400 if the character doesn't have it", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 400]);
+        if (pm.response.code === 200) {
+          const level = Number(pm.collectionVariables.get("arcanumLevel"));
+          const arcanum = pm.response.json().spellcasting.mysticArcanum.find(a => a.level === level);
+          pm.expect(arcanum.used).to.equal(true);
+        }
+      });
+order: 89

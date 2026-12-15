@@ -7,8 +7,12 @@ description: |-
   "Delete character" va último porque borra ese personaje.
   characterClass es la clase a la que "Update subclass" le elige subclase (FIGHTER, que deja "Update classes").
   resource es el recurso que gasta "Update resource" (CHANNEL_DIVINITY, del Cleric 2 que deja "Update classes").
+  "Update spell slots" gasta un slot de nivel spellLevel (1, del Cleric 2). "Update pact slots" y "Update mystic arcanum"
+  (nivel arcanumLevel, 6) piden un Warlock (11+ para el arcanum): con el personaje de la colección dan 400.
   "Short rest" gasta un d8 (el Hit Die del Cleric) y recupera el Channel Divinity; "Long rest" recupera todo.
 variables:
   characterId: ""
   characterClass: "FIGHTER"
   resource: "CHANNEL_DIVINITY"
+  spellLevel: "1"
+  arcanumLevel: "6"

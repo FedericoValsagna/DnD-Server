@@ -1,0 +1,23 @@
+$kind: http-request
+name: Update pact slots
+url: "{{baseUrl}}/api/v1/characters/{{characterId}}/pact-slots"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "used": 1
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("spends a pact slot, or 400 if the character is not a warlock", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 400]);
+        if (pm.response.code === 200) {
+          pm.expect(pm.response.json().spellcasting.pactMagic.used).to.equal(1);
+        }
+      });
+order: 87
