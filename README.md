@@ -1,6 +1,6 @@
 # DnD-Server
 
-REST API for **Dungeons & Dragons 5e (2014) character sheets**. It is the backend of a personal character-sheet app (the Android client lives in a separate repository) and it is **early-stage, work in progress**.
+REST API for **Dungeons & Dragons 5e (2014) character sheets**. It is the backend of a personal character-sheet app (the Android client is [DnD-App](https://github.com/FedericoValsagna/DnD-App)) and it is **early-stage, work in progress**.
 
 It is also an experiment: I wanted to see how far I could get building a real backend with an AI coding agent ([Claude Code](https://claude.com/claude-code)). See [How this project is built](#how-this-project-is-built).
 
@@ -13,9 +13,11 @@ All endpoints are versioned under `/api/v1`.
 - **Class catalog** – `GET /api/v1/classes` exposes the Player's Handbook classes and subclasses. Each character returns the class and subclass features gained up to its level.
 - **Combat** – take damage, heal, temporary hit points, death saves, revive. Life status (alive / dying / stable / dead) is derived from HP and death saves.
 - **Class resources** – features that grant limited uses (e.g. Channel Divinity) get a computed maximum and recharge type; `PUT /resources/{resource}` tracks spent uses.
-- **Rests** – short rest (spend Hit Dice) and long rest.
+- **Spellcasting** – spell slots (including the multiclass table), Warlock Pact Magic and Mystic Arcanum, spell save DC and spell attack bonus.
+- **Conditions** – inspiration and exhaustion levels, with their effect on speed and maximum hit points.
+- **Rests** – short rest (spend Hit Dice) and long rest, each one recovering the matching resources and slots.
 
-Not modeled yet: races, backgrounds, feats, equipment, spells, authentication (see [Security note](#security-note)).
+Not modeled yet: races, backgrounds, feats, equipment, spell lists (only slots are tracked), authentication (see [Security note](#security-note)).
 
 ## Stack
 
