@@ -2,6 +2,7 @@ package com.valsagnapps.dndapp.adapter.inbound.web
 
 import com.valsagnapps.dndapp.domain.CharacterNotFoundException
 import com.valsagnapps.dndapp.domain.CombatActionNotAllowedException
+import com.valsagnapps.dndapp.domain.SpellNotFoundException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -12,6 +13,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     @ExceptionHandler(CharacterNotFoundException::class)
     fun handleNotFound(ex: CharacterNotFoundException): ProblemDetail =
+        ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.message)
+
+    @ExceptionHandler(SpellNotFoundException::class)
+    fun handleSpellNotFound(ex: SpellNotFoundException): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.message)
 
     // Acciones que el estado del personaje no permite ahora (curar a un muerto, ...).

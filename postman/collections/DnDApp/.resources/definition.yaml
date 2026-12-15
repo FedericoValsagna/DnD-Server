@@ -9,6 +9,7 @@ description: |-
   resource es el recurso que gasta "Update resource" (CHANNEL_DIVINITY, del Cleric 2 que deja "Update classes").
   "Update spell slots" gasta un slot de nivel spellLevel (1, del Cleric 2). "Update pact slots" y "Update mystic arcanum"
   (nivel arcanumLevel, 6) piden un Warlock (11+ para el arcanum): con el personaje de la colección dan 400.
+  spellId es el spell que muestra "Get spell" (FIREBALL).
   "Short rest" gasta un d8 (el Hit Die del Cleric) y recupera el Channel Divinity; "Long rest" recupera todo.
 variables:
   characterId: ""
@@ -16,3 +17,4 @@ variables:
   resource: "CHANNEL_DIVINITY"
   spellLevel: "1"
   arcanumLevel: "6"
+  spellId: "FIREBALL"

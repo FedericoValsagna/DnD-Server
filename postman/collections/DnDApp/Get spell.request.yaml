@@ -1,0 +1,17 @@
+$kind: http-request
+name: Get spell
+url: "{{baseUrl}}/api/v1/spells/{{spellId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+
+      pm.test("spell detail with its text", function () {
+        pm.response.to.have.status(200);
+        pm.expect(body.name).to.equal("Fireball");
+        pm.expect(body.components).to.include("MATERIAL");
+        pm.expect(body.srdText).to.be.a("string");
+      });
+order: 17
