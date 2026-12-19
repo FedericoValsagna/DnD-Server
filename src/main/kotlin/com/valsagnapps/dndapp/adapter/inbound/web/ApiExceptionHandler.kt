@@ -3,6 +3,7 @@ package com.valsagnapps.dndapp.adapter.inbound.web
 import com.valsagnapps.dndapp.domain.CharacterNotFoundException
 import com.valsagnapps.dndapp.domain.CombatActionNotAllowedException
 import com.valsagnapps.dndapp.domain.SpellNotFoundException
+import com.valsagnapps.dndapp.domain.SpellbookRuleException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -23,6 +24,13 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     @ExceptionHandler(CombatActionNotAllowedException::class)
     fun handleActionNotAllowed(ex: CombatActionNotAllowedException): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.message)
+
+    // Spells que las reglas no dejan agregar o preparar: `reason` dice por qué, y la app ofrece agregarlo como extra.
+    @ExceptionHandler(SpellbookRuleException::class)
+    fun handleSpellbookRule(ex: SpellbookRuleException): ProblemDetail =
+        ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.message).apply {
+            setProperty("reason", ex.violation.name)
+        }
 
     // Reglas de dominio violadas (los require() de los modelos).
     @ExceptionHandler(IllegalArgumentException::class)

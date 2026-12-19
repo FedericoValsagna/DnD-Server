@@ -11,6 +11,7 @@ import com.valsagnapps.dndapp.domain.CharacterClass
 import com.valsagnapps.dndapp.domain.ClassFeature
 import com.valsagnapps.dndapp.domain.ClassLevel
 import com.valsagnapps.dndapp.domain.HitPoints
+import com.valsagnapps.dndapp.domain.LandTerrain
 import com.valsagnapps.dndapp.domain.LifeStatus
 import com.valsagnapps.dndapp.domain.Proficiencies
 import com.valsagnapps.dndapp.domain.Proficiency
@@ -69,6 +70,8 @@ data class UpdateClassesRequest(@field:NotEmpty @field:Valid val classes: List<C
 
 // Elige la subclase de una clase; null (o sin el campo) la quita.
 data class UpdateSubclassRequest(val subclass: Subclass? = null)
+
+data class UpdateLandTerrainRequest(val landTerrain: LandTerrain? = null)
 
 data class UpdateHitPointsRequest(@field:Min(MIN_HIT_POINTS) @field:Max(MAX_HIT_POINTS) val maxHitPoints: Int)
 
@@ -149,6 +152,8 @@ data class ClassLevelResponse(
     // Nivel de clase en que se elige la subclase; subclass es null si todavía no eligió.
     val subclassLevel: Int,
     val subclass: SubclassResponse?,
+    // Terreno del Circle of the Land; null en las demás subclases o si no eligió.
+    val landTerrain: LandTerrain?,
     // Features de la clase y la subclase ganadas hasta este nivel, ordenadas por nivel.
     val features: List<ClassFeatureResponse>,
 )
@@ -225,6 +230,7 @@ data class CharacterResponse(
                     skillChoices = SkillChoiceResponse.from(skillChoice),
                     subclassLevel = classLevel.characterClass.subclassLevel,
                     subclass = classLevel.subclass?.let { SubclassResponse.from(it) },
+                    landTerrain = classLevel.landTerrain,
                     features = classLevel.features.map { ClassFeatureResponse.from(it) },
                 )
             },

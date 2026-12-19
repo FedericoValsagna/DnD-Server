@@ -381,6 +381,31 @@ class CharacterControllerTest {
     }
 
     @Test
+    fun `chooses the land terrain of a circle of the land druid`() {
+        val character = characterService.create(createCommand("Ash", characterClass = CharacterClass.DRUID, level = 3))
+        characterService.updateSubclass(character.id, CharacterClass.DRUID, Subclass.LAND)
+
+        mockMvc.put("/api/v1/characters/{id}/land-terrain", character.id.value) {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{ "landTerrain": "COAST" }"""
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.classes[0].landTerrain") { value("COAST") }
+            jsonPath("$.spellcasting.classes[0].spells[*].spellId") { value(contains("MIRROR_IMAGE", "MISTY_STEP")) }
+        }
+    }
+
+    @Test
+    fun `a land terrain without the circle of the land is a bad request`() {
+        val character = characterService.create(createCommand("Ash", characterClass = CharacterClass.DRUID, level = 3))
+
+        mockMvc.put("/api/v1/characters/{id}/land-terrain", character.id.value) {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{ "landTerrain": "COAST" }"""
+        }.andExpect { status { isBadRequest() } }
+    }
+
+    @Test
     fun `returns the features of the class and subclass up to its level`() {
         val character = characterService.create(createCommand("Jozan", characterClass = CharacterClass.CLERIC))
 

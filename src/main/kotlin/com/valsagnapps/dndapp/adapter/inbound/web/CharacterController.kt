@@ -7,6 +7,7 @@ import com.valsagnapps.dndapp.application.port.inbound.ListCharactersUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateAbilityScoresUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateClassesUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateHitPointsUseCase
+import com.valsagnapps.dndapp.application.port.inbound.UpdateLandTerrainUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateNameUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateSkillsUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateSubclassUseCase
@@ -34,6 +35,7 @@ class CharacterController(
     private val updateSkills: UpdateSkillsUseCase,
     private val updateClasses: UpdateClassesUseCase,
     private val updateSubclass: UpdateSubclassUseCase,
+    private val updateLandTerrain: UpdateLandTerrainUseCase,
     private val updateHitPoints: UpdateHitPointsUseCase,
     private val updateName: UpdateNameUseCase,
     private val updateAbilityScores: UpdateAbilityScoresUseCase,
@@ -65,6 +67,10 @@ class CharacterController(
         @RequestBody request: UpdateSubclassRequest,
     ): CharacterResponse =
         CharacterResponse.from(updateSubclass.updateSubclass(CharacterId(id), characterClass, request.subclass))
+
+    @PutMapping("/{id}/land-terrain")
+    fun updateLandTerrain(@PathVariable id: UUID, @RequestBody request: UpdateLandTerrainRequest): CharacterResponse =
+        CharacterResponse.from(updateLandTerrain.updateLandTerrain(CharacterId(id), request.landTerrain))
 
     @PutMapping("/{id}/hit-points")
     fun updateHitPoints(
