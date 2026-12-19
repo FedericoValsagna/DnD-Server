@@ -10,6 +10,10 @@ description: |-
   "Update spell slots" gasta un slot de nivel spellLevel (1, del Cleric 2). "Update pact slots" y "Update mystic arcanum"
   (nivel arcanumLevel, 6) piden un Warlock (11+ para el arcanum): con el personaje de la colección dan 400.
   spellId es el spell que muestra "Get spell" (FIREBALL).
+  "Add spell", "Update prepared spell" y "Remove spell" usan spellbookClass y spellbookSpellId (CLERIC y BLESS, del
+  Cleric 2): el Cleric prepara agregando y desprepara sacando, así que "Update prepared spell" da 400 (es del Wizard).
+  "Update mystic arcanum spell" pide un Warlock 11+ y "Update land terrain" un Druid de Circle of the Land: con el
+  personaje de la colección dan 400.
   "Short rest" gasta un d8 (el Hit Die del Cleric) y recupera el Channel Divinity; "Long rest" recupera todo.
 variables:
   characterId: ""
@@ -18,3 +22,5 @@ variables:
   spellLevel: "1"
   arcanumLevel: "6"
   spellId: "FIREBALL"
+  spellbookClass: "CLERIC"
+  spellbookSpellId: "BLESS"

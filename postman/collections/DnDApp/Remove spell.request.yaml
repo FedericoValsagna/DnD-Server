@@ -1,0 +1,16 @@
+$kind: http-request
+name: Remove spell
+url: "{{baseUrl}}/api/v1/characters/{{characterId}}/spells/{{spellbookClass}}/{{spellbookSpellId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("removes the spell, or 400 if it wasn't added", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 400]);
+        if (pm.response.code === 200) {
+          const cleric = pm.response.json().spellcasting.classes.find(c => c.class === pm.collectionVariables.get("spellbookClass"));
+          pm.expect(cleric.spells.map(s => s.spellId)).to.not.include(pm.collectionVariables.get("spellbookSpellId"));
+        }
+      });
+order: 93

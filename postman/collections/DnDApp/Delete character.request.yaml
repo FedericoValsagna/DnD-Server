@@ -9,4 +9,4 @@ scripts:
       pm.test("character deleted", function () {
         pm.response.to.have.status(204);
       });
-order: 90
+order: 100

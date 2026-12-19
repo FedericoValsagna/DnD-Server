@@ -1,0 +1,29 @@
+$kind: http-request
+name: Add spell
+url: "{{baseUrl}}/api/v1/characters/{{characterId}}/spells"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "class": "{{spellbookClass}}",
+      "spellId": "{{spellbookSpellId}}",
+      "extra": false
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("prepares the spell, or 409 with the reason if the rules don't allow it", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 409]);
+        const body = pm.response.json();
+        if (pm.response.code === 200) {
+          const cleric = body.spellcasting.classes.find(c => c.class === pm.collectionVariables.get("spellbookClass"));
+          pm.expect(cleric.spells.map(s => s.spellId)).to.include(pm.collectionVariables.get("spellbookSpellId"));
+        } else {
+          pm.expect(body.reason).to.be.a("string");
+        }
+      });
+order: 91
