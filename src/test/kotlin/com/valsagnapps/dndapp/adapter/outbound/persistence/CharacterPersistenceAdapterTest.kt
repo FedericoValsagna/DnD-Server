@@ -6,6 +6,7 @@ import com.valsagnapps.dndapp.domain.CharacterId
 import com.valsagnapps.dndapp.domain.ClassLevel
 import com.valsagnapps.dndapp.domain.DeathSaves
 import com.valsagnapps.dndapp.domain.HitPoints
+import com.valsagnapps.dndapp.domain.LandTerrain
 import com.valsagnapps.dndapp.domain.Proficiency
 import com.valsagnapps.dndapp.domain.Resource
 import com.valsagnapps.dndapp.domain.Skill
@@ -13,8 +14,11 @@ import com.valsagnapps.dndapp.domain.SkillProficiencies
 import com.valsagnapps.dndapp.domain.Subclass
 import com.valsagnapps.dndapp.domain.abilityScores
 import com.valsagnapps.dndapp.domain.character
+import com.valsagnapps.dndapp.domain.withMysticArcanumSpell
 import com.valsagnapps.dndapp.domain.withMysticArcanumUsed
 import com.valsagnapps.dndapp.domain.withPactSlotsUsed
+import com.valsagnapps.dndapp.domain.withSpellAdded
+import com.valsagnapps.dndapp.domain.withSpellPrepared
 import com.valsagnapps.dndapp.domain.withSpellSlotsUsed
 import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
@@ -191,6 +195,48 @@ class CharacterPersistenceAdapterTest {
         assertEquals(mapOf(1 to 2), loaded.spellSlotsUsed)
         assertEquals(1, loaded.pactSlotsUsed)
         assertEquals(emptySet(), loaded.mysticArcanumUsed)
+    }
+
+    @Test
+    fun `saves and loads the spellbook, the mystic arcanum spells and the land terrain`() {
+        val character = character(
+            classes = listOf(
+                ClassLevel(CharacterClass.WIZARD, 3),
+                ClassLevel(CharacterClass.WARLOCK, 11),
+                ClassLevel(CharacterClass.DRUID, 3, Subclass.LAND, LandTerrain.SWAMP),
+            ),
+            abilityScores = abilityScores(intelligence = 16),
+        )
+            .withSpellAdded(CharacterClass.WIZARD, "SHIELD")
+            .withSpellAdded(CharacterClass.WIZARD, "FIRE_BOLT")
+            .withSpellPrepared(CharacterClass.WIZARD, "SHIELD", true)
+            .withSpellAdded(CharacterClass.WARLOCK, "CURE_WOUNDS", extra = true, note = "Ring of healing")
+            .withMysticArcanumSpell(6, "MASS_SUGGESTION")
+
+        adapter.save(character)
+        entityManager.flush()
+        entityManager.clear()
+
+        assertEquals(character, adapter.findById(character.id))
+    }
+
+    @Test
+    fun `drops spells of classes that no longer cast and mystic arcanum it no longer has`() {
+        val character = character(classes = listOf(ClassLevel(CharacterClass.WARLOCK, 11)))
+            .withSpellAdded(CharacterClass.WARLOCK, "HEX")
+            .withMysticArcanumSpell(6, "MASS_SUGGESTION")
+        adapter.save(character)
+        entityManager.flush()
+        entityManager.clear()
+
+        adapter.save(character.withClasses(listOf(ClassLevel(CharacterClass.WARLOCK, 5))))
+        adapter.save(adapter.findById(character.id)!!.withClasses(listOf(ClassLevel(CharacterClass.FIGHTER, 5))))
+        entityManager.flush()
+        entityManager.clear()
+
+        val loaded = adapter.findById(character.id)!!
+        assertEquals(emptyList(), loaded.spells)
+        assertEquals(emptyMap(), loaded.mysticArcanumSpells)
     }
 
     @Test

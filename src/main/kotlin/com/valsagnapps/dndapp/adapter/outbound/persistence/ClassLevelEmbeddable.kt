@@ -1,6 +1,7 @@
 package com.valsagnapps.dndapp.adapter.outbound.persistence
 
 import com.valsagnapps.dndapp.domain.CharacterClass
+import com.valsagnapps.dndapp.domain.LandTerrain
 import com.valsagnapps.dndapp.domain.Subclass
 import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
@@ -15,4 +16,6 @@ class ClassLevelEmbeddable(
     val level: Int,
     @Enumerated(EnumType.STRING)
     val subclass: Subclass?,
+    @Enumerated(EnumType.STRING)
+    val landTerrain: LandTerrain?,
 )
