@@ -109,10 +109,14 @@ class CharacterSpellcastingTest {
     fun `spell save dc and attack bonus use the proficiency bonus and the class ability`() {
         val wizard = character(characterClass = WIZARD, level = 5, abilityScores = abilityScores(intelligence = 18))
 
+        val spellcasting = wizard.spellcasting!!.classes.single()
         assertEquals(
-            listOf(SpellcastingClass(WIZARD, Ability.INTELLIGENCE, spellSaveDc = 15, spellAttackBonus = 7)),
-            wizard.spellcasting!!.classes,
+            Triple(WIZARD, Ability.INTELLIGENCE, 15),
+            spellcasting.let {
+                Triple(it.characterClass, it.ability, it.spellSaveDc)
+            },
         )
+        assertEquals(7, spellcasting.spellAttackBonus)
     }
 
     @Test
@@ -124,10 +128,12 @@ class CharacterSpellcastingTest {
 
         assertEquals(
             listOf(
-                SpellcastingClass(CLERIC, Ability.WISDOM, spellSaveDc = 14, spellAttackBonus = 6),
-                SpellcastingClass(SORCERER, Ability.CHARISMA, spellSaveDc = 12, spellAttackBonus = 4),
+                listOf(CLERIC, Ability.WISDOM, 14, 6),
+                listOf(SORCERER, Ability.CHARISMA, 12, 4),
             ),
-            character.spellcasting!!.classes,
+            character.spellcasting!!.classes.map {
+                listOf(it.characterClass, it.ability, it.spellSaveDc, it.spellAttackBonus)
+            },
         )
     }
 

@@ -74,4 +74,13 @@ class CharacterEntity(
     @CollectionTable(name = "character_mystic_arcanum", joinColumns = [JoinColumn(name = "character_id")])
     @Column(name = "level")
     val mysticArcanumUsed: MutableSet<Int>,
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "character_spells", joinColumns = [JoinColumn(name = "character_id")])
+    @OrderColumn(name = "position")
+    val spells: MutableList<CharacterSpellEmbeddable>,
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "character_mystic_arcanum_spells", joinColumns = [JoinColumn(name = "character_id")])
+    @MapKeyColumn(name = "level")
+    @Column(name = "spell_id")
+    val mysticArcanumSpells: MutableMap<Int, String>,
 )

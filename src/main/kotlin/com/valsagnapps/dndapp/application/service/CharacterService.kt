@@ -8,6 +8,7 @@ import com.valsagnapps.dndapp.application.port.inbound.ListCharactersUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateAbilityScoresUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateClassesUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateHitPointsUseCase
+import com.valsagnapps.dndapp.application.port.inbound.UpdateLandTerrainUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateNameUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateSkillsUseCase
 import com.valsagnapps.dndapp.application.port.inbound.UpdateSubclassUseCase
@@ -19,6 +20,7 @@ import com.valsagnapps.dndapp.domain.CharacterId
 import com.valsagnapps.dndapp.domain.CharacterNotFoundException
 import com.valsagnapps.dndapp.domain.ClassLevel
 import com.valsagnapps.dndapp.domain.HitPoints
+import com.valsagnapps.dndapp.domain.LandTerrain
 import com.valsagnapps.dndapp.domain.SkillProficiencies
 import com.valsagnapps.dndapp.domain.Subclass
 
@@ -29,6 +31,7 @@ class CharacterService(private val characterRepository: CharacterRepository) :
     UpdateSkillsUseCase,
     UpdateClassesUseCase,
     UpdateSubclassUseCase,
+    UpdateLandTerrainUseCase,
     UpdateHitPointsUseCase,
     UpdateNameUseCase,
     UpdateAbilityScoresUseCase,
@@ -57,6 +60,9 @@ class CharacterService(private val characterRepository: CharacterRepository) :
 
     override fun updateSubclass(id: CharacterId, characterClass: CharacterClass, subclass: Subclass?): Character =
         characterRepository.save(get(id).withSubclass(characterClass, subclass))
+
+    override fun updateLandTerrain(id: CharacterId, terrain: LandTerrain?): Character =
+        characterRepository.save(get(id).withLandTerrain(terrain))
 
     override fun updateMaxHitPoints(id: CharacterId, maxHitPoints: Int): Character =
         characterRepository.save(get(id).withMaxHitPoints(maxHitPoints))

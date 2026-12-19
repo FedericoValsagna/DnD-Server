@@ -1,0 +1,24 @@
+$kind: http-request
+name: Update land terrain
+url: "{{baseUrl}}/api/v1/characters/{{characterId}}/land-terrain"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "landTerrain": "FOREST"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("chooses the terrain, or 400 without a Circle of the Land druid", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 400]);
+        if (pm.response.code === 200) {
+          const druid = pm.response.json().classes.find(c => c.class === "DRUID");
+          pm.expect(druid.landTerrain).to.equal("FOREST");
+        }
+      });
+order: 95

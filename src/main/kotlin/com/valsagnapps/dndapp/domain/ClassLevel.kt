@@ -1,7 +1,13 @@
 package com.valsagnapps.dndapp.domain
 
-// La subclase es opcional: puede no tener aunque ya tenga el nivel para elegirla.
-data class ClassLevel(val characterClass: CharacterClass, val level: Int, val subclass: Subclass? = null) {
+// La subclase es opcional: puede no tener aunque ya tenga el nivel para elegirla. `landTerrain` es el terreno del
+// Circle of the Land (decide sus circle spells): solo con esa subclase, y también opcional.
+data class ClassLevel(
+    val characterClass: CharacterClass,
+    val level: Int,
+    val subclass: Subclass? = null,
+    val landTerrain: LandTerrain? = null,
+) {
     init {
         require(level in Character.MIN_LEVEL..Character.MAX_LEVEL) {
             "$characterClass level must be between ${Character.MIN_LEVEL} and ${Character.MAX_LEVEL}, was $level"
@@ -12,6 +18,7 @@ data class ClassLevel(val characterClass: CharacterClass, val level: Int, val su
                 "$characterClass chooses its subclass at level ${characterClass.subclassLevel}, was $level"
             }
         }
+        require(landTerrain == null || subclass == Subclass.LAND) { "only the Circle of the Land has a land terrain" }
     }
 
     val canHaveSubclass: Boolean

@@ -1,0 +1,20 @@
+$kind: http-request
+name: Update prepared spell
+url: "{{baseUrl}}/api/v1/characters/{{characterId}}/spells/{{spellbookClass}}/{{spellbookSpellId}}/prepared"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "prepared": true
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("prepares a spell of the wizard spellbook, or 400 for other classes", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 400, 409]);
+      });
+order: 92

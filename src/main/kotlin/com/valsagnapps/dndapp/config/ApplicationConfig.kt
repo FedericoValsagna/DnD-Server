@@ -8,6 +8,7 @@ import com.valsagnapps.dndapp.application.service.ConditionService
 import com.valsagnapps.dndapp.application.service.ResourceService
 import com.valsagnapps.dndapp.application.service.RestService
 import com.valsagnapps.dndapp.application.service.SpellCatalogService
+import com.valsagnapps.dndapp.application.service.SpellbookService
 import com.valsagnapps.dndapp.application.service.SpellcastingService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -32,6 +33,9 @@ class ApplicationConfig {
 
     @Bean
     fun spellcastingService(characterRepository: CharacterRepository) = SpellcastingService(characterRepository)
+
+    @Bean
+    fun spellbookService(characterRepository: CharacterRepository) = SpellbookService(characterRepository)
 
     @Bean
     fun classCatalogService() = ClassCatalogService()

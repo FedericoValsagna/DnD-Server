@@ -25,6 +25,10 @@ data class Character(
     val pactSlotsUsed: Int = 0,
     // Niveles de Mystic Arcanum (6 a 9) ya usados desde el último long rest.
     val mysticArcanumUsed: Set<Int> = emptySet(),
+    // Spells que sumó el jugador a cada clase (los que da la subclase se calculan aparte). Ver Spellbook.kt.
+    val spells: List<CharacterSpell> = emptyList(),
+    // El spell elegido para cada nivel de Mystic Arcanum (6 a 9), por id.
+    val mysticArcanumSpells: Map<Int, String> = emptyMap(),
 ) {
     init {
         require(name.isNotBlank()) { "name must not be blank" }
@@ -40,6 +44,9 @@ data class Character(
         require(hitDiceUsed.values.all { it >= 0 }) { "used hit dice can't be negative" }
         require(spellSlotsUsed.values.all { it >= 0 }) { "used spell slots can't be negative" }
         require(pactSlotsUsed >= 0) { "used pact slots can't be negative" }
+        require(spells.distinctBy { it.characterClass to it.spellId }.size == spells.size) {
+            "a spell can't be added twice to the same class"
+        }
         require(exhaustion in 0..Exhaustion.MAX) {
             "exhaustion must be between 0 and ${Exhaustion.MAX}, was $exhaustion"
         }
@@ -84,21 +91,31 @@ data class Character(
     private val classProficiencies: List<Pair<Boolean, ClassProficiencies>>
         get() = classes.mapIndexed { index, classLevel -> (index == 0) to classLevel.characterClass.proficiencies }
 
-    // Reemplaza las clases conservando la subclase de las que siguen con nivel para tenerla:
+    // Reemplaza las clases conservando la subclase (y el terreno de Land) de las que siguen con nivel para tenerla:
     // si una clase cambia o baja del nivel de subclase, la subclase se borra.
     fun withClasses(newClasses: List<ClassLevel>): Character = copy(
         classes = newClasses.map { new ->
-            val kept = classes.find { it.characterClass == new.characterClass }?.subclass
-            new.copy(subclass = new.subclass ?: kept?.takeIf { new.canHaveSubclass })
+            val old = classes.find { it.characterClass == new.characterClass }?.takeIf { new.canHaveSubclass }
+            val subclass = new.subclass ?: old?.subclass
+            val terrain = new.landTerrain ?: old?.landTerrain?.takeIf { subclass == old.subclass }
+            new.copy(subclass = subclass, landTerrain = terrain)
         },
     )
 
-    // Elige (o quita, con null) la subclase de una de sus clases.
-    fun withSubclass(characterClass: CharacterClass, subclass: Subclass?): Character {
+    // Elige (o quita, con null) la subclase de una de sus clases. El terreno de Land se borra si deja de ser Land.
+    fun withSubclass(characterClass: CharacterClass, subclass: Subclass?): Character = withClass(characterClass) {
+        it.copy(subclass = subclass, landTerrain = it.landTerrain?.takeIf { subclass == Subclass.LAND })
+    }
+
+    // Elige (o quita, con null) el terreno del Circle of the Land.
+    fun withLandTerrain(terrain: LandTerrain?): Character = withClass(CharacterClass.DRUID) {
+        require(terrain == null || it.subclass == Subclass.LAND) { "only the Circle of the Land has a land terrain" }
+        it.copy(landTerrain = terrain)
+    }
+
+    private fun withClass(characterClass: CharacterClass, change: (ClassLevel) -> ClassLevel): Character {
         require(classes.any { it.characterClass == characterClass }) { "the character has no $characterClass levels" }
-        return copy(
-            classes = classes.map { if (it.characterClass == characterClass) it.copy(subclass = subclass) else it },
-        )
+        return copy(classes = classes.map { if (it.characterClass == characterClass) change(it) else it })
     }
 
     fun savingThrowProficiency(ability: Ability): Proficiency =

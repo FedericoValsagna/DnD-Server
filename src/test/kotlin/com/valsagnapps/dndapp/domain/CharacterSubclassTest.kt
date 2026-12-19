@@ -1,6 +1,7 @@
 package com.valsagnapps.dndapp.domain
 
 import com.valsagnapps.dndapp.domain.CharacterClass.CLERIC
+import com.valsagnapps.dndapp.domain.CharacterClass.DRUID
 import com.valsagnapps.dndapp.domain.CharacterClass.FIGHTER
 import com.valsagnapps.dndapp.domain.CharacterClass.WIZARD
 import kotlin.test.Test
@@ -77,5 +78,42 @@ class CharacterSubclassTest {
         val updated = lifeCleric.withClasses(listOf(ClassLevel(CLERIC, 5, Subclass.WAR)))
 
         assertEquals(Subclass.WAR, updated.classes.single().subclass)
+    }
+
+    private val landDruid = character(classes = listOf(ClassLevel(DRUID, 5, Subclass.LAND, LandTerrain.FOREST)))
+
+    @Test
+    fun `chooses and removes the land terrain of a circle of the land druid`() {
+        val moonless = character(classes = listOf(ClassLevel(DRUID, 5, Subclass.LAND)))
+
+        assertEquals(LandTerrain.SWAMP, moonless.withLandTerrain(LandTerrain.SWAMP).classes.single().landTerrain)
+        assertNull(landDruid.withLandTerrain(null).classes.single().landTerrain)
+    }
+
+    @Test
+    fun `rejects a land terrain without the circle of the land`() {
+        val moonDruid = character(classes = listOf(ClassLevel(DRUID, 5, Subclass.MOON)))
+
+        assertFailsWith<IllegalArgumentException> { moonDruid.withLandTerrain(LandTerrain.COAST) }
+        assertFailsWith<IllegalArgumentException> { lifeCleric.withLandTerrain(LandTerrain.COAST) }
+        assertFailsWith<IllegalArgumentException> { ClassLevel(DRUID, 5, Subclass.MOON, LandTerrain.COAST) }
+    }
+
+    @Test
+    fun `changing the subclass away from land removes the terrain`() {
+        assertNull(landDruid.withSubclass(DRUID, Subclass.MOON).classes.single().landTerrain)
+        assertEquals(LandTerrain.FOREST, landDruid.withSubclass(DRUID, Subclass.LAND).classes.single().landTerrain)
+    }
+
+    @Test
+    fun `replacing the classes keeps the terrain while the subclass stays`() {
+        assertEquals(
+            LandTerrain.FOREST,
+            landDruid.withClasses(listOf(ClassLevel(DRUID, 6))).classes.single().landTerrain,
+        )
+        assertNull(landDruid.withClasses(listOf(ClassLevel(DRUID, 1))).classes.single().landTerrain)
+        assertNull(
+            landDruid.withClasses(listOf(ClassLevel(DRUID, 6, Subclass.MOON))).classes.single().landTerrain,
+        )
     }
 }

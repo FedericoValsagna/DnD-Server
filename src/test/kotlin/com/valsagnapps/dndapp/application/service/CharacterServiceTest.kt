@@ -4,6 +4,7 @@ import com.valsagnapps.dndapp.domain.CharacterClass
 import com.valsagnapps.dndapp.domain.CharacterId
 import com.valsagnapps.dndapp.domain.CharacterNotFoundException
 import com.valsagnapps.dndapp.domain.ClassLevel
+import com.valsagnapps.dndapp.domain.LandTerrain
 import com.valsagnapps.dndapp.domain.Proficiency
 import com.valsagnapps.dndapp.domain.Skill
 import com.valsagnapps.dndapp.domain.SkillProficiencies
@@ -124,6 +125,17 @@ class CharacterServiceTest {
         val updated = service.updateSubclass(created.id, CharacterClass.CLERIC, Subclass.LIFE)
 
         assertEquals(Subclass.LIFE, updated.classes.single().subclass)
+        assertEquals(updated, repository.findById(created.id))
+    }
+
+    @Test
+    fun `chooses the land terrain of a circle of the land druid`() {
+        val created = service.create(createCommand("Ash", characterClass = CharacterClass.DRUID, level = 3))
+        service.updateSubclass(created.id, CharacterClass.DRUID, Subclass.LAND)
+
+        val updated = service.updateLandTerrain(created.id, LandTerrain.SWAMP)
+
+        assertEquals(LandTerrain.SWAMP, updated.classes.single().landTerrain)
         assertEquals(updated, repository.findById(created.id))
     }
 
