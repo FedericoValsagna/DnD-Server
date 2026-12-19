@@ -18,6 +18,7 @@ data class SpellcastingClass(
     val ability: Ability,
     val spellSaveDc: Int,
     val spellAttackBonus: Int,
+    val spellbook: Spellbook,
 )
 
 // Los slots de un nivel de spell (1 a 9).
@@ -32,8 +33,8 @@ data class PactMagic(val slotLevel: Int, val max: Int, val used: Int) {
         get() = max - used
 }
 
-// Un spell de Mystic Arcanum (nivel 6 a 9): se lanza una vez por long rest, sin slot.
-data class MysticArcanum(val level: Int, val used: Boolean)
+// Un spell de Mystic Arcanum (nivel 6 a 9): se lanza una vez por long rest, sin slot. `spell` es el elegido, si eligió.
+data class MysticArcanum(val level: Int, val used: Boolean, val spell: Spell? = null)
 
 // Cuánto aporta una clase a la tabla de slots: completo (Bard, Cleric, Druid, Sorcerer, Wizard), mitad (Paladin,
 // Ranger) o tercio (Eldritch Knight, Arcane Trickster). El Warlock tiene Pact Magic, que va aparte.

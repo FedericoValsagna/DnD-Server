@@ -25,6 +25,10 @@ data class Character(
     val pactSlotsUsed: Int = 0,
     // Niveles de Mystic Arcanum (6 a 9) ya usados desde el último long rest.
     val mysticArcanumUsed: Set<Int> = emptySet(),
+    // Spells que sumó el jugador a cada clase (los que da la subclase se calculan aparte). Ver Spellbook.kt.
+    val spells: List<CharacterSpell> = emptyList(),
+    // El spell elegido para cada nivel de Mystic Arcanum (6 a 9), por id.
+    val mysticArcanumSpells: Map<Int, String> = emptyMap(),
 ) {
     init {
         require(name.isNotBlank()) { "name must not be blank" }
@@ -40,6 +44,9 @@ data class Character(
         require(hitDiceUsed.values.all { it >= 0 }) { "used hit dice can't be negative" }
         require(spellSlotsUsed.values.all { it >= 0 }) { "used spell slots can't be negative" }
         require(pactSlotsUsed >= 0) { "used pact slots can't be negative" }
+        require(spells.distinctBy { it.characterClass to it.spellId }.size == spells.size) {
+            "a spell can't be added twice to the same class"
+        }
         require(exhaustion in 0..Exhaustion.MAX) {
             "exhaustion must be between 0 and ${Exhaustion.MAX}, was $exhaustion"
         }

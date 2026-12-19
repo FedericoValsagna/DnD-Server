@@ -25,6 +25,7 @@ fun character(
     resourcesUsed: Map<Resource, Int> = emptyMap(),
     hitDiceUsed: Map<Int, Int> = emptyMap(),
     inspiration: Boolean = false,
+    spells: List<CharacterSpell> = emptyList(),
 ) = Character(
     id,
     name,
@@ -38,4 +39,5 @@ fun character(
     hitDiceUsed,
     exhaustion,
     inspiration,
+    spells = spells,
 )
