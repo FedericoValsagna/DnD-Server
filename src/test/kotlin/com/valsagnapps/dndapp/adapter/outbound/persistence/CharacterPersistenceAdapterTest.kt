@@ -19,6 +19,7 @@ import com.valsagnapps.dndapp.domain.withMysticArcanumUsed
 import com.valsagnapps.dndapp.domain.withPactSlotsUsed
 import com.valsagnapps.dndapp.domain.withSpellAdded
 import com.valsagnapps.dndapp.domain.withSpellPrepared
+import com.valsagnapps.dndapp.domain.withSpellRemoved
 import com.valsagnapps.dndapp.domain.withSpellSlotsUsed
 import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
@@ -218,6 +219,24 @@ class CharacterPersistenceAdapterTest {
         entityManager.clear()
 
         assertEquals(character, adapter.findById(character.id))
+    }
+
+    @Test
+    fun `removes a spell from the middle of the list`() {
+        val character = character(characterClass = CharacterClass.SORCERER, level = 5)
+            .withSpellAdded(CharacterClass.SORCERER, "SHIELD")
+            .withSpellAdded(CharacterClass.SORCERER, "SLEEP")
+            .withSpellAdded(CharacterClass.SORCERER, "MAGIC_MISSILE")
+        adapter.save(character)
+        entityManager.flush()
+        entityManager.clear()
+
+        val updated = adapter.findById(character.id)!!.withSpellRemoved(CharacterClass.SORCERER, "SHIELD")
+        adapter.save(updated)
+        entityManager.flush()
+        entityManager.clear()
+
+        assertEquals(listOf("SLEEP", "MAGIC_MISSILE"), adapter.findById(character.id)?.spells?.map { it.spellId })
     }
 
     @Test

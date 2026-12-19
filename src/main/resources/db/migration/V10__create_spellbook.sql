@@ -2,7 +2,8 @@
 ALTER TABLE character_classes ADD COLUMN land_terrain VARCHAR(20);
 
 -- Spells que sumó el jugador a cada clase: conocidos, preparados o en el libro del Wizard. Los que da la subclase se
--- calculan. Un extra no sigue las reglas y puede llevar una nota.
+-- calculan. Un extra no sigue las reglas y puede llevar una nota. Que un spell no se repita en una clase lo valida el
+-- dominio: un UNIQUE acá rompe al sacar uno del medio, porque Hibernate corre las posiciones de a una fila.
 CREATE TABLE character_spells (
     character_id    UUID         NOT NULL REFERENCES characters (id) ON DELETE CASCADE,
     position        INT          NOT NULL CHECK (position >= 0),
@@ -11,8 +12,7 @@ CREATE TABLE character_spells (
     prepared        BOOLEAN      NOT NULL,
     extra           BOOLEAN      NOT NULL,
     note            VARCHAR(100),
-    PRIMARY KEY (character_id, position),
-    UNIQUE (character_id, character_class, spell_id)
+    PRIMARY KEY (character_id, position)
 );
 
 -- Spell elegido para cada nivel de Mystic Arcanum (6 a 9).
